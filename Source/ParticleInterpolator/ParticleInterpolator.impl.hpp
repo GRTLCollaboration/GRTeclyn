@@ -232,13 +232,12 @@ void ParticleInterpolator<num_components>::populate_from_query(
 //
 // Every rank must hold the same query points in the same order
 template <int num_components>
-void ParticleInterpolator<num_components>::update_particle_positions()
+void ParticleInterpolator<num_components>::update_particle_positions(
+    const InterpolationQueryParticle &query)
 {
     AMREX_ASSERT(m_initialized);
-    AMREX_ALWAYS_ASSERT(m_query);
     AMREX_ALWAYS_ASSERT(m_particles_populated);
 
-    auto &query          = *m_query;
     const int num_points = static_cast<int>(query.m_num_points);
 
     const auto prob_lo    = m_prob_lo;
