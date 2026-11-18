@@ -26,6 +26,8 @@
 #include <array>
 #include <cmath>
 #include <filesystem>
+#include <memory>
+#include <string>
 #include <vector>
 
 void run_ah_finder_unit_test()
@@ -61,12 +63,37 @@ void run_ah_finder_unit_test()
         pp.get("evolution.stop_time", stop_time);
         bh_amr.init(0., stop_time);
 
-        // BHAmr creates one finder per puncture from the ah_finder
-        // parameters. Find each individual horizon on the initial data, then
-        // again after each of a few evolution steps, each find() starting
-        // from the last converged surface. The gauge moves the horizons in
-        // coordinates, but their areas, and so their irreducible masses,
-        // should barely change over this short evolution.
+        // Create one finder per puncture from the ah_finder parameters, as
+        // BinaryBHLevel does. Find each individual horizon on the initial
+        // data, then again after each of a few evolution steps, each find()
+        // starting from the last converged surface. The gauge moves the
+        // horizons in coordinates, but their areas, and so their irreducible
+        // masses, should barely change over this short evolution.
+        {
+            GRParmParse ah_finder_pp("ah_finder");
+
+            int num_particles{};
+            std::vector<amrex::Real> centers;
+            std::vector<amrex::Real> guess_radii;
+            ah_finder_pp.get("num_particles", num_particles);
+            ah_finder_pp.getarr("centers", centers);
+            ah_finder_pp.getarr("guess_radii", guess_radii);
+
+            REQUIRE(centers.size() == AMREX_SPACEDIM * num_punctures);
+            REQUIRE(guess_radii.size() == num_punctures);
+
+            for (int ibh = 0; ibh < num_punctures; ++ibh)
+            {
+                std::array<double, AMREX_SPACEDIM> center{};
+                for (int i = 0; i < AMREX_SPACEDIM; ++i)
+                {
+                    center[i] = centers[AMREX_SPACEDIM * ibh + i];
+                }
+                bh_amr.add_ah_finder(std::make_unique<AHFinder>(
+                    num_particles, center, guess_radii[ibh],
+                    "ah" + std::to_string(ibh + 1)));
+            }
+        }
         REQUIRE(bh_amr.ah_finder_enabled());
 
         std::array<std::vector<double>, num_punctures> h_initial;
