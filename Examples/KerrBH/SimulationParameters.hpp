@@ -10,6 +10,7 @@
 #include "BaseParameterChecker.hpp"
 
 // Problem specific includes:
+#include "AHFinderParameters.hpp"
 #include "CCZ4RHS.hpp"
 #include "FixedGridsTagger.hpp"
 #include "KerrBHInitialData.hpp"
@@ -30,6 +31,7 @@ class SimulationParameters
         MovingPunctureGauge<FourthOrderDerivatives>::params_t::check_params();
         FixedGridsTagger::check_params();
         puncture_tracker_params_t::check_params();
+        ah_finder_params_t::check_params();
 
         KerrBHInitialData::params_t::check_params();
     }

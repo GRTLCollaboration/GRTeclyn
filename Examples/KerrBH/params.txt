@@ -34,6 +34,21 @@ kerr.spin_direction = 0.1 0.1 0.0
 # kerr.offset = 0 0 0 # offset of the BH from geometry.center
 
 #################################################
+# Apparent horizon finder parameters
+
+ah_finder.enabled = true
+ah_finder.num_particles = 2048
+# Radius of the initial spherical guess, about the centre of the BH. Defaults
+# to the horizon radius of the initial data, (M + sqrt(M^2 - a^2)) / 4
+# ah_finder.guess_radius = 0.47
+# ah_finder.tolerance = 1e-4 # convergence threshold on inf norm of Theta
+# ah_finder.r = 1.15 # pseudo-timestep growth factor
+# ah_finder.initial_dt = 1e-2 # initial pseudo-timestep
+# ah_finder.max_iter = 200
+# ah_finder.backtrack_factor = 0.5
+# ah_finder.max_backtracks = 5
+
+#################################################
 # Grid parameters
 
 # Number of cells and physical domain extent on the coarsest level

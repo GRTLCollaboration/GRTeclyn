@@ -20,7 +20,6 @@ class KerrBHLevel : public GRAmrLevel
 
     static constexpr int num_punctures = 0;
 
-    //! Kept for the apparent horizon finder (to be added in a follow-up PR)
     BHAmr<num_punctures> *get_bh_amr_ptr();
 
     /// Things to do at every full timestep
@@ -43,6 +42,20 @@ class KerrBHLevel : public GRAmrLevel
     /// Tag cells for regridding
     void tag_cells(amrex::TagBoxArray &a_tag_box_array,
                    amrex::Real a_regrid_threshold) final;
+
+    void specific_post_init() override;
+
+    void specific_post_restart() override;
+
+    void specific_post_plotfile(const std::string &a_dir,
+                                std::ostream & /*a_os*/) override;
+
+  private:
+    //! Create the apparent horizon finder if ah_finder.enabled is set
+    void add_ah_finder();
+
+    //! Run the apparent horizon finder at the current time
+    void find_apparent_horizon();
 };
 
 #endif /* KERRBHLEVEL_HPP_ */

@@ -5,6 +5,7 @@
 
 #include "KerrBHLevel.hpp"
 
+#include "AHFinder.hpp"
 #include "AlgebraicConstraintsEnforcer.hpp"
 #include "CCZ4RHS.hpp"
 #include "Constraints.hpp"
@@ -13,6 +14,10 @@
 #include "GammaCalculator.hpp"
 #include "KerrBHInitialData.hpp"
 #include "PositiveChiAndLapse.hpp"
+
+#include <cmath>
+#include <memory>
+#include <string>
 
 BHAmr<KerrBHLevel::num_punctures> *KerrBHLevel::get_bh_amr_ptr()
 {
@@ -101,6 +106,11 @@ void KerrBHLevel::initData()
     }
 
     amrex::Gpu::streamSynchronize();
+
+    if (Level() == 0)
+    {
+        add_ah_finder();
+    }
 }
 
 // Calculate RHS during RK4 substeps
@@ -240,5 +250,86 @@ void KerrBHLevel::specific_post_timestep()
 {
     BL_PROFILE("KerrBHLevel::specific_post_timestep");
 
-    // Add post-timestep diagnostics here
+    // Do apparent horizon finding once per coarse timestep, when all levels
+    // are at the same time
+    if (get_bh_amr_ptr()->ah_finder_enabled() && Level() == 0)
+    {
+        find_apparent_horizon();
+    }
+}
+
+void KerrBHLevel::specific_post_init()
+{
+    BL_PROFILE("KerrBHLevel::specific_post_init()");
+
+    // Find the horizon in the initial data
+    if (get_bh_amr_ptr()->ah_finder_enabled() && Level() == 0)
+    {
+        find_apparent_horizon();
+    }
+}
+
+void KerrBHLevel::specific_post_restart()
+{
+    BL_PROFILE("KerrBHLevel::specific_post_restart()");
+
+    // initData is not called on restart so create the finder here. It starts
+    // again from the initial guess
+    if (Level() == 0)
+    {
+        add_ah_finder();
+    }
+}
+
+void KerrBHLevel::specific_post_plotfile(const std::string &a_dir,
+                                         std::ostream & /*a_os*/)
+{
+    if (get_bh_amr_ptr()->ah_finder_enabled() && Level() == 0)
+    {
+        get_bh_amr_ptr()->get_ah_finder(0).write_plotfile(a_dir);
+    }
+}
+
+void KerrBHLevel::add_ah_finder()
+{
+    GRParmParse ah_finder_pp("ah_finder");
+
+    bool ah_finder_enabled{};
+    ah_finder_pp.get("enabled", ah_finder_enabled);
+    if (!ah_finder_enabled || get_bh_amr_ptr()->ah_finder_enabled())
+    {
+        return;
+    }
+
+    int num_particles{};
+    ah_finder_pp.get("num_particles", num_particles);
+
+    KerrBHInitialData::params_t kerr_params;
+    kerr_params.fill_params();
+
+    // Default to the horizon radius of the initial data: r_BL = r_+ maps to
+    // r = r_+ / 4 in the quasi-isotropic coordinates of KerrBHInitialData
+    const amrex::Real mass = kerr_params.mass;
+    const amrex::Real spin = kerr_params.spin;
+    amrex::Real guess_radius =
+        0.25 * (mass + std::sqrt(mass * mass - spin * spin));
+    ah_finder_pp.query("guess_radius", guess_radius);
+    if (guess_radius <= 0.0)
+    {
+        ah_finder_pp.error("guess_radius", "must be > 0");
+    }
+
+    get_bh_amr_ptr()->add_ah_finder(std::make_unique<AHFinder>(
+        num_particles, kerr_params.center, guess_radius, "ah1"));
+}
+
+void KerrBHLevel::find_apparent_horizon()
+{
+    BL_PROFILE("AHFinding");
+
+    const amrex::Real current_time = get_state_data(state_index).curTime();
+    const amrex::Real dt           = get_gr_amr_ptr()->dtLevel(Level());
+    const amrex::Real restart_time = get_gr_amr_ptr()->get_restart_time();
+
+    get_bh_amr_ptr()->get_ah_finder(0).find(current_time, dt, restart_time);
 }
