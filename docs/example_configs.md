@@ -259,6 +259,15 @@ mpirun -n ${SLURM_NTASKS} ${exec} ${args}
 echo "Run complete."
 ```
 
+!!! warning "Zenith: multi-rank runs with AMReX >= 26.12"
+
+    Multi-GPU runs on Zenith with recent AMReX versions require
+    `amrex.use_separate_comms_arena = 1` in the parameter file, otherwise
+    runs with more than one MPI rank per node fail at the first ghost
+    zone exchange. See
+    [AMReX issue #6325](https://github.com/AMReX-Codes/amrex/issues/6325)
+    for details and current status.
+
 ## Tursa
 
 Tursa is primarily a GPU system with Nvidia A100s as the GPU but there are CPU queues available as well. We will focus on the GPU part for this wiki.
