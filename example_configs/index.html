@@ -390,6 +390,15 @@ args="params.txt"
 echo "Running GRTeclyn ..."
 mpirun -n ${SLURM_NTASKS} ${exec} ${args}
 echo "Run complete."</code></pre></p>
+<div class="admonition warning">
+<p class="admonition-title">Zenith: multi-rank runs with AMReX &gt;= 26.12</p>
+<p>Multi-GPU runs on Zenith with recent AMReX versions require
+<code>amrex.use_separate_comms_arena = 1</code> in the parameter file, otherwise
+runs with more than one MPI rank per node fail at the first ghost
+zone exchange. See
+<a href="https://github.com/AMReX-Codes/amrex/issues/6325">AMReX issue #6325</a>
+for details and current status.</p>
+</div>
 <h2 id="tursa">Tursa</h2>
 <p>Tursa is primarily a GPU system with Nvidia A100s as the GPU but there are CPU queues available as well. We will focus on the GPU part for this wiki.</p>
 <p>No modules are loaded by default and you'll notice that the system wide modules available are a bit sparse. These are the modules that Juliana uses for GRTeclyn/AMReX workloads:</p>
