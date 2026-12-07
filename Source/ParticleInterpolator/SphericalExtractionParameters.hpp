@@ -78,11 +78,7 @@ struct spherical_extraction_params_t : surface_extraction_params_t
             return;
         }
 
-        GRParmParse geom_pp("geometry");
-        std::array<amrex::ParticleReal, AMREX_SPACEDIM> grid_center{};
-        geom_pp.get("center", grid_center);
-        std::array<amrex::ParticleReal, AMREX_SPACEDIM> center = grid_center;
-        extraction_pp.queryAdd("center", center);
+        default_center(extraction_pp);
 
         int num_radii = 1;
         extraction_pp.queryAdd("num_radii", num_radii);
@@ -249,6 +245,11 @@ struct spherical_extraction_params_t : surface_extraction_params_t
         GRParmParse extraction_pp(m_param_scope);
 
         extraction_pp.get("enabled", enabled);
+        // check_params() only defaults center into the parameter table when
+        // extraction is enabled, so default it here too before reading it:
+        // a disabled extraction must not abort on a parameter it will not
+        // use (issue #270).
+        default_center(extraction_pp);
         extraction_pp.get("center", center);
         if (!enabled)
         {
@@ -290,6 +291,20 @@ struct spherical_extraction_params_t : surface_extraction_params_t
 
   private:
     std::string m_param_scope;
+
+    /// \brief Default the extraction center to the grid center when missing
+    ///
+    /// The same rule check_params() applies when extraction is enabled, kept
+    /// as a helper so fill_params() can apply it before reading center for a
+    /// disabled extraction, which check_params() never reaches (issue #270).
+    static void default_center(GRParmParse &a_extraction_pp)
+    {
+        GRParmParse geom_pp("geometry");
+        std::array<amrex::ParticleReal, AMREX_SPACEDIM> grid_center{};
+        geom_pp.get("center", grid_center);
+        std::array<amrex::ParticleReal, AMREX_SPACEDIM> center = grid_center;
+        a_extraction_pp.queryAdd("center", center);
+    }
 };
 
 #endif /* SPHERICALEXTRACTIONPARAMETERS_HPP_ */
