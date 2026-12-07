@@ -248,12 +248,23 @@ struct spherical_extraction_params_t : surface_extraction_params_t
     {
         GRParmParse extraction_pp(m_param_scope);
 
-        extraction_pp.get("enabled", enabled);
-        extraction_pp.get("center", center);
+        // queryAdd, as check_params: the default is added to the table so a
+        // missing key never aborts, and a disabled extraction reads nothing
+        // else (#270).
+        extraction_pp.queryAdd("enabled", enabled);
         if (!enabled)
         {
             return;
         }
+
+        // The center is only required (and only defaults to the grid
+        // center, as check_params does) when extraction is enabled: a
+        // disabled extraction must not demand it (#270).
+        GRParmParse geom_pp("geometry");
+        std::array<amrex::ParticleReal, AMREX_SPACEDIM> grid_center{};
+        geom_pp.get("center", grid_center);
+        center = grid_center;
+        extraction_pp.queryAdd("center", center);
 
         extraction_pp.get("num_radii", num_extraction_radii());
 

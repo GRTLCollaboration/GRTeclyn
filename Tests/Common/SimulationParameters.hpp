@@ -28,6 +28,10 @@ class SimulationParameters
 
         spherical_extraction_params_t::check_params("test_extraction_lo");
         spherical_extraction_params_t::check_params("test_extraction_hi");
+        // No center for this one: check_params and fill_params must both
+        // leave a disabled extraction alone (#270)
+        spherical_extraction_params_t::check_params(
+            "test_extraction_disabled");
         CCZ4_params_t::check_params();
         PunctureTagger<2>::check_params();
         puncture_tracker_params_t::check_params();

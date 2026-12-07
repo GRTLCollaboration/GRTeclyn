@@ -227,6 +227,19 @@ void run_spherical_extraction_test()
                 CHECK_GT(convergence_order_boole, 5.5);
             }
         }
+
+        // A disabled extraction must not demand any parameter beyond
+        // enabled: fill_params used to read center before checking
+        // enabled, so a run with weyl_extraction.enabled = false and no
+        // center aborted (#270).
+        GRParmParse disabled_pp("test_extraction_disabled");
+        bool disabled_enabled = false;
+        disabled_pp.queryAdd("enabled", disabled_enabled);
+
+        spherical_extraction_params_t disabled_params(
+            "test_extraction_disabled");
+        disabled_params.fill_params();
+        CHECK_UNARY(!disabled_params.enabled);
     }
     amrex::Finalize();
 }

@@ -59,6 +59,9 @@ test_extraction_hi.levels = 0 0
 test_extraction_hi.num_points_phi = 12
 test_extraction_hi.num_points_theta = 25
 
+# A disabled extraction with no center: nothing may demand one (#270)
+test_extraction_disabled.enabled = 0
+
 # Spherical Harmonic to set and extract
 test.es = 0
 test.el = 2
