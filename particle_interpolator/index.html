@@ -240,22 +240,24 @@ query.setCoords(0, interp_x.data())
 <h3 id="setting-up-the-interpolator">Setting up the interpolator</h3>
 <p>Once the query has been defined, create and setup a <code>ParticleInterpolator</code>:</p>
 <pre class="highlight"><code class="language-cpp">constexpr int num_components = 1;
-int verbosity = 1;
 
 ParticleInterpolator&lt;num_components&gt; my_interpolator;
 
-my_interpolator.setup(&amp;gr_amr, sim_params.boundary_params, verbosity);</code></pre>
+my_interpolator.setup(&amp;gr_amr);</code></pre>
 <p>Here:</p>
 <ul>
 <li><code>gr_amr</code> is the AMR object that you would have already created</li>
-<li><code>sim_params.boundary_params</code> contains the information on the boundary conditions</li>
-<li><code>verbosity</code> controls the amount of diagnostic output.</li>
 </ul>
+<p>The setup reads the boundary condition parameters and the verbosity level from the input file automatically. It is also idempotent, i.e. calling <code>setup()</code> multiple times is safe and only the first call has any effect; subsequent calls return immediately.</p>
 <p>The template parameter <code>num_components</code> must correspond to the number of components that will be interpolated. In this example, <code>num_components = 1</code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>If you wish to interpolate derivatives they count as
 their own component: for example, if you want to interpolate <span class="arithmatex">\(\chi\)</span>, the first derivative of <span class="arithmatex">\(\chi\)</span> and <span class="arithmatex">\(h_{11}\)</span> the value of <code>num_components</code> should be 3.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>You must call <code>setup()</code> before calling <code>interp()</code>, otherwise the code will abort with an error message.</p>
 </div>
 <h3 id="performing-the-interpolation">Performing the interpolation</h3>
 <p>For state variables, interpolation is then performed simply by passing the query to the interpolator:</p>
