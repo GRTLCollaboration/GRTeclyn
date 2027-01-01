@@ -80,15 +80,20 @@ AMREX_FORCE_INLINE BoostedBHInitialData::BoostedBHInitialData(int a_id)
 }
 
 [[nodiscard]] AMREX_FORCE_INLINE AMREX_GPU_DEVICE amrex::Real
-BoostedBHInitialData::psi_minus_one(Coordinates coords) const
+BoostedBHInitialData::psi_minus_one(Coordinates a_coords) const
 {
-    const amrex::Real r         = center_dist(coords);
-    const amrex::Real cos_theta = (coords.z - m_params.center[2]) / r;
-    const amrex::Real P_squared = std::pow(m_params.momentum[0], 2) +
-                                  std::pow(m_params.momentum[1], 2) +
-                                  std::pow(m_params.momentum[2], 2);
-    return psi0(r) +
-           P_squared * psi2(r, cos_theta) / (m_params.mass * m_params.mass);
+    const amrex::Real r = center_dist(a_coords);
+    const auto &p       = m_params.momentum;
+    const auto &center  = m_params.center;
+    const amrex::Real n_dot_p =
+        ((a_coords.x - center[0]) * p[0] + (a_coords.y - center[1]) * p[1] +
+         (a_coords.z - center[2]) * p[2]) /
+        r;
+    const amrex::Real P_squared = p[0] * p[0] + p[1] * p[1] + p[2] * p[2];
+    // Align the quadrupole with the boost without dividing by |P|.
+    const amrex::Real quadrupole = 0.5 * (3 * n_dot_p * n_dot_p - P_squared);
+    return psi0(r) + (P_squared * psi2_0(r) + quadrupole * psi2_2(r)) /
+                         (m_params.mass * m_params.mass);
 }
 
 [[nodiscard]] AMREX_FORCE_INLINE AMREX_GPU_DEVICE Tensor::Rank2
@@ -131,12 +136,6 @@ BoostedBHInitialData::center_dist(Coordinates a_coords) const
 BoostedBHInitialData::psi0(amrex::Real a_r) const
 {
     return m_params.mass / (2 * a_r);
-}
-
-[[nodiscard]] AMREX_FORCE_INLINE AMREX_GPU_DEVICE amrex::Real
-BoostedBHInitialData::psi2(amrex::Real a_r, amrex::Real a_cos_theta) const
-{
-    return psi2_0(a_r) + psi2_2(a_r) * (1.5 * a_cos_theta * a_cos_theta - 0.5);
 }
 
 [[nodiscard]] AMREX_FORCE_INLINE AMREX_GPU_DEVICE amrex::Real

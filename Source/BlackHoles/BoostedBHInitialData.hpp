@@ -53,9 +53,6 @@ class BoostedBHInitialData
     psi0(amrex::Real a_r) const;
 
     [[nodiscard]] AMREX_FORCE_INLINE AMREX_GPU_DEVICE amrex::Real
-    psi2(amrex::Real a_r, amrex::Real a_cos_theta) const;
-
-    [[nodiscard]] AMREX_FORCE_INLINE AMREX_GPU_DEVICE amrex::Real
     psi2_0(amrex::Real a_r) const;
 
     [[nodiscard]] AMREX_FORCE_INLINE AMREX_GPU_DEVICE amrex::Real
