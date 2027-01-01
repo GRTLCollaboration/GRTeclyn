@@ -55,6 +55,15 @@ void run_spherical_extraction_test()
         new_argc, new_argv,
         std::function<void()>(SimulationParameters::check_params));
     {
+        // Disabled extraction has no center or other extraction settings.
+        GRParmParse disabled_extraction_pp("test_extraction_disabled");
+        disabled_extraction_pp.add("enabled", false);
+        spherical_extraction_params_t::check_params("test_extraction_disabled");
+        spherical_extraction_params_t disabled_extraction(
+            "test_extraction_disabled");
+        disabled_extraction.fill_params();
+        CHECK_FALSE(disabled_extraction.enabled);
+
         // Load the parameter file and construct SimulationParameters
         GRParmParse pp;
         SphericalExtractionTestLevel::variableSetUp();
