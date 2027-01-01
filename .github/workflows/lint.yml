@@ -109,7 +109,7 @@ jobs:
       working-directory: GRTeclyn
 
     - name: Run clang-tidy and clang-format on modified files
-      uses: cpp-linter/cpp-linter-action@v2
+      uses: cpp-linter/cpp-linter-action@v3
       id: linter
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
